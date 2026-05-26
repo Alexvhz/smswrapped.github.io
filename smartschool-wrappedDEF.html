@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smartschool Wrapped · 2020–2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --voorbeeldige: #14E0B0;      /* teal-mint */
+    --voorbeeldige-deep: #0A6B57;
+    --vrijegeest: #FF7A4D;        /* coral */
+    --vrijegeest-deep: #C7305A;
+    --ink: #0a0a14;
+    --paper: #fdfcf7;
+    --display: "Bricolage Grotesque", "Outfit", system-ui, sans-serif;
+    --body: "Outfit", system-ui, sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-font-smoothing:antialiased; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:var(--body);
+    background:var(--ink);
+    color:var(--paper);
+    overflow-x:hidden;
+  }
+
+  /* ---------- scroll container ---------- */
+  .deck{
+    height:100vh;
+    overflow-y:scroll;
+    scroll-snap-type:y mandatory;
+    scrollbar-width:none;
+  }
+  .deck::-webkit-scrollbar{ display:none; }
+
+  .slide{
+    height:100vh;
+    width:100%;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:clamp(24px,5vw,80px);
+    overflow:hidden;
+  }
+
+  /* grain / texture overlay */
+  .slide::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity:.05; pointer-events:none; mix-blend-mode:overlay;
+  }
+
+  .inner{ position:relative; z-index:2; width:100%; max-width:1100px; }
+
+  /* ---------- entrance animation ---------- */
+  .slide .reveal{ opacity:0; transform:translateY(38px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .slide.active .reveal{ opacity:1; transform:none; }
+  .slide.active .reveal:nth-child(1){ transition-delay:.05s; }
+  .slide.active .reveal:nth-child(2){ transition-delay:.18s; }
+  .slide.active .reveal:nth-child(3){ transition-delay:.31s; }
+  .slide.active .reveal:nth-child(4){ transition-delay:.44s; }
+  .slide.active .reveal:nth-child(5){ transition-delay:.57s; }
+  .slide.active .reveal:nth-child(6){ transition-delay:.70s; }
+
+  /* ---------- typography ---------- */
+  .kicker{
+    font-family:var(--body);
+    font-weight:700; letter-spacing:.32em; text-transform:uppercase;
+    font-size:clamp(11px,1.4vw,15px); opacity:.85; margin-bottom:18px;
+  }
+  h1{ font-family:var(--display); font-weight:800; line-height:.92; letter-spacing:-.02em; }
+  h2{ font-family:var(--display); font-weight:800; line-height:.95; letter-spacing:-.02em; font-size:clamp(34px,6.5vw,84px); }
+  h3{ font-family:var(--display); font-weight:700; font-size:clamp(20px,3vw,32px); letter-spacing:-.01em; }
+  p.lead{ font-size:clamp(16px,2.1vw,23px); line-height:1.5; font-weight:400; opacity:.92; max-width:60ch; margin:0 auto; }
+  .muted{ opacity:.7; }
+
+  .big-num{ font-family:var(--display); font-weight:800; line-height:.9; letter-spacing:-.03em; }
+
+  /* ---------- progress bar ---------- */
+  .progress{
+    position:fixed; top:0; left:0; right:0; height:5px; z-index:50;
+    background:rgba(255,255,255,.12);
+  }
+  .progress > i{ display:block; height:100%; width:0; background:#fff; transition:width .5s ease; }
+
+  .counter-pill{
+    position:fixed; top:18px; right:20px; z-index:50;
+    font-family:var(--body); font-weight:700; font-size:13px; letter-spacing:.06em;
+    background:rgba(0,0,0,.32); backdrop-filter:blur(8px);
+    padding:7px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.18);
+  }
+
+  /* nav hint */
+  .scroll-hint{
+    position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+    z-index:3; font-size:12px; letter-spacing:.22em; text-transform:uppercase; opacity:.7;
+    display:flex; flex-direction:column; align-items:center; gap:7px; font-weight:600;
+  }
+  .scroll-hint .arrow{ width:22px; height:22px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); animation:bob 1.6s infinite; }
+  @keyframes bob{ 0%,100%{ transform:rotate(45deg) translate(0,0); opacity:.5;} 50%{ transform:rotate(45deg) translate(4px,4px); opacity:1;} }
+
+  /* ---------- student tokens ---------- */
+  .vs-grid{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3vw,40px); align-items:stretch; }
+  @media (max-width:680px){ .vs-grid{ grid-template-columns:1fr; } }
+
+  .card{
+    border-radius:26px; padding:clamp(20px,3vw,34px);
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(6px); text-align:left;
+  }
+  .card.A{ box-shadow:inset 0 0 0 2px rgba(20,224,176,.55); }
+  .card.B{ box-shadow:inset 0 0 0 2px rgba(255,122,77,.6); }
+
+  .tag{ display:inline-flex; align-items:center; gap:9px; font-weight:800; font-size:clamp(15px,2vw,20px); padding:8px 16px; border-radius:999px; }
+  .tag.A{ background:var(--voorbeeldige); color:#04231c; }
+  .tag.B{ background:var(--vrijegeest); color:#2a0e07; }
+  .dot{ width:11px; height:11px; border-radius:50%; display:inline-block; }
+  .dot.A{ background:var(--voorbeeldige); }
+  .dot.B{ background:var(--vrijegeest); }
+
+  .stat-row{ display:flex; align-items:baseline; gap:12px; margin-top:14px; }
+  .stat-row .v{ font-family:var(--display); font-weight:800; font-size:clamp(28px,4vw,46px); line-height:1; }
+  .stat-row .l{ font-size:14px; opacity:.85; font-weight:500; }
+
+  .legend{ display:flex; gap:22px; justify-content:center; flex-wrap:wrap; font-weight:600; font-size:clamp(13px,1.7vw,17px); }
+  .legend span{ display:inline-flex; align-items:center; gap:9px; }
+
+  .grid4{ display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,2vw,26px); }
+  @media (max-width:780px){ .grid4{ grid-template-columns:repeat(2,1fr); } }
+  .metric{ text-align:center; }
+  .metric .n{ font-family:var(--display); font-weight:800; font-size:clamp(38px,6vw,76px); line-height:.9; }
+  .metric .c{ margin-top:10px; font-size:clamp(13px,1.6vw,17px); opacity:.85; font-weight:500; letter-spacing:.02em; }
+
+  .quote-list{ list-style:none; display:flex; flex-direction:column; gap:12px; max-width:560px; margin-top:8px; }
+  .quote-list li{ background:rgba(0,0,0,.18); border-radius:14px; padding:13px 18px; font-size:clamp(14px,1.8vw,18px); line-height:1.4; }
+  .quote-list.A li{ border-left:4px solid var(--voorbeeldige); }
+  .quote-list.B li{ border-left:4px solid var(--vrijegeest); }
+
+  svg{ display:block; }
+  .chart-wrap{ background:rgba(0,0,0,.18); border-radius:22px; padding:clamp(16px,2.5vw,28px); }
+
+  .footnote{ font-size:13px; opacity:.65; margin-top:18px; font-style:italic; }
+
+  /* badge sticker */
+  .sticker{
+    display:inline-block; font-family:var(--display); font-weight:800;
+    transform:rotate(-3deg); padding:6px 16px; border-radius:12px;
+    background:#fff; color:var(--ink); font-size:clamp(14px,2vw,20px);
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+
+  .pulse{ animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.04);} }
+
+  .floating-emoji{ position:absolute; font-size:clamp(40px,8vw,110px); opacity:.16; z-index:1; }
+
+  /* ---------- per-slide gradients ---------- */
+  #s-cover{ background:radial-gradient(120% 120% at 20% 10%, #1b2a8f 0%, #0a0a14 55%), radial-gradient(120% 120% at 90% 90%, #c7305a 0%, transparent 60%); }
+  #s-intro{ background:linear-gradient(135deg,#0e1430 0%,#1a1030 100%); }
+  #s-overview{ background:linear-gradient(160deg,#06403a 0%,#0a0a14 70%); }
+  #s-bike{ background:linear-gradient(150deg,#0a3a6b 0%,#16124a 100%); }
+  #s-tasks{ background:linear-gradient(150deg,#3a1442 0%,#0a0a14 70%); }
+  #s-timing{ background:linear-gradient(160deg,#1a1a3e 0%,#3a1230 100%); }
+  #s-sleep{ background:linear-gradient(165deg,#101a4a 0%,#05060f 75%); }
+  #s-doom{ background:linear-gradient(150deg,#4a1030 0%,#120a2a 100%); }
+  #s-login{ background:linear-gradient(160deg,#063d4a 0%,#0a0a20 70%); }
+  #s-motiv{ background:linear-gradient(160deg,#2a1450 0%,#06243a 100%); }
+  #s-arrival{ background:linear-gradient(150deg,#0c4a4a 0%,#1a0e3a 100%); }
+  #s-backpack{ background:linear-gradient(160deg,#3a2a10 0%,#0a0a14 70%); }
+  #s-trip{ background:linear-gradient(135deg,#0a5a7a 0%,#7a3a10 100%); }
+  #s-extra{ background:linear-gradient(150deg,#1a0e40 0%,#0a3a44 100%); }
+  #s-perso{ background:linear-gradient(160deg,#2a0e4a 0%,#0a2a4a 100%); }
+  #s-recap{ background:linear-gradient(165deg,#241a4e 0%,#0a3a40 100%); }
+  #s-lesson{ background:radial-gradient(130% 130% at 50% 0%, #16204a 0%, #0a0a14 60%), radial-gradient(100% 100% at 50% 110%, #0a6b57 0%, transparent 60%); }
+
+  .cover-title{ font-size:clamp(54px,13vw,180px); }
+  .cover-mark{ display:inline-flex; gap:.05em; }
+  .accentA{ color:var(--voorbeeldige); }
+  .accentB{ color:var(--vrijegeest); }
+  .underline-w{ position:relative; display:inline-block; }
+  .underline-w::after{ content:""; position:absolute; left:0; right:0; bottom:.06em; height:.14em; background:currentColor; opacity:.35; border-radius:6px; }
+
+  .conf{ position:absolute; top:-10vh; width:11px; height:18px; opacity:0; z-index:1; border-radius:2px; }
+
+  /* nav buttons */
+  .nav-btns{ position:fixed; bottom:20px; right:20px; z-index:50; display:flex; gap:10px; }
+  .nav-btns button{
+    width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(0,0,0,.4); color:#fff; font-size:20px; cursor:pointer; backdrop-filter:blur(8px);
+    display:flex; align-items:center; justify-content:center; transition:transform .15s, background .15s;
+  }
+  .nav-btns button:hover{ background:rgba(255,255,255,.18); transform:scale(1.08); }
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="progressBar"></i></div>
+<div class="counter-pill"><span id="slideNum">1</span> / <span id="slideTotal">17</span></div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. COVER -->
+  <section class="slide" id="s-cover">
+    <span class="floating-emoji" style="top:12%; left:8%">📚</span>
+    <span class="floating-emoji" style="bottom:14%; right:10%">🎓</span>
+    <span class="floating-emoji" style="top:18%; right:18%">🚴</span>
+    <div class="inner">
+      <p class="kicker reveal">Salco · 2020 — 2026</p>
+      <h1 class="cover-title reveal cover-mark">Smart<span class="accentA">school</span></h1>
+      <h1 class="cover-title reveal" style="font-size:clamp(40px,9vw,128px); margin-top:-.1em">Wrapped</h1>
+      <p class="lead reveal" style="margin-top:26px">Zes jaar, twee studenten, één diploma.<br>Een terugblik in cijfers die niemand vroeg — en die toch alles verklaren.</p>
+      <p class="sticker reveal pulse" style="margin-top:30px">Scroll om je jaar in beeld te brengen ↓</p>
+    </div>
+    <div class="scroll-hint"><span>scroll</span><span class="arrow"></span></div>
+  </section>
+
+  <!-- 2. INTRO / MEET -->
+  <section class="slide" id="s-intro">
+    <div class="inner">
+      <p class="kicker reveal">De kandidaten van vanavond</p>
+      <h2 class="reveal" style="margin-bottom:30px">Twee aanpakken.<br>Dezelfde school.</h2>
+      <div class="vs-grid">
+        <div class="card A reveal">
+          <span class="tag A">✨ Alex</span>
+          <p class="lead" style="margin-top:16px; font-size:clamp(15px,1.9vw,19px)">Agenda ingevuld tot juni. Taken af vóór ze bestaan. Markeerstiften per kleurcode gesorteerd. Stress? Nee — vooruitziendheid.</p>
+        </div>
+        <div class="card B reveal">
+          <span class="tag B">🎈 Elias</span>
+          <p class="lead" style="margin-top:16px; font-size:clamp(15px,1.9vw,19px)">Spontaan, flexibel en altijd nét op tijd. Werkt het best onder druk, want druk is het enige uurwerk dat tikt. Geen plan, wél charme.</p>
+        </div>
+      </div>
+      <p class="footnote reveal">Geen helden, geen schurken. Gewoon twee manieren om door zes jaar te komen.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 3. OVERVIEW -->
+  <section class="slide" id="s-overview">
+    <div class="inner">
+      <p class="kicker reveal">Het grote plaatje</p>
+      <h2 class="reveal" style="margin-bottom:38px">Zes jaar, samengevat</h2>
+      <div class="grid4 reveal">
+        <div class="metric"><div class="n"><span data-count="6">0</span></div><div class="c">schooljaren</div></div>
+        <div class="metric"><div class="n"><span data-count="1020">0</span></div><div class="c">schooldagen</div></div>
+        <div class="metric"><div class="n"><span data-count="204">0</span></div><div class="c">lesweken</div></div>
+        <div class="metric"><div class="n"><span data-count="6528">0</span></div><div class="c">lesuren</div></div>
+      </div>
+      <p class="lead reveal" style="margin-top:40px">Eerste login op Smartschool: <span class="sticker">1 september 2020</span></p>
+      <p class="footnote reveal">Twee nerveuze twaalfjarigen, een veel te grijze boekentas, en een wachtwoord dat ze ondertussen 1.000 keer vergeten zijn.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 4. BIKE -->
+  <section class="slide" id="s-bike">
+    <span class="floating-emoji" style="bottom:8%; left:6%">🚲</span>
+    <div class="inner">
+      <p class="kicker reveal">Kilometers naar school (en terug, en terug, en terug…)</p>
+      <h2 class="reveal" style="margin-bottom:30px">Samen fietsten ze de wereld rond</h2>
+      <div class="vs-grid">
+        <div class="card A reveal">
+          <span class="tag A">✨ Alex</span>
+          <div class="big-num" style="font-size:clamp(44px,8vw,92px); margin:14px 0 4px"><span data-count="7140">0</span> km</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Goed voor een rit tot in <strong>India</strong>. Altijd vertrokken met tijd over — gewoon nét iets efficiënter geroute.</p>
+        </div>
+        <div class="card B reveal">
+          <span class="tag B">🎈 Elias</span>
+          <div class="big-num" style="font-size:clamp(44px,8vw,92px); margin:14px 0 4px"><span data-count="7752">0</span> km</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Genoeg om van Leuven tot in <strong>Bangladesh</strong> te fietsen. Net iets meer km — die ene gemiste bus moest toch terug ingehaald worden.</p>
+        </div>
+      </div>
+      <p class="lead reveal" style="margin-top:30px">Samen <span class="accentA">7.140</span> + <span class="accentB">7.752</span> = <strong>14.892 km</strong> — ze hadden samen tot in <span class="sticker">Australië 🇦🇺</span> geraakt.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 5. TASKS -->
+  <section class="slide" id="s-tasks">
+    <div class="inner">
+      <p class="kicker reveal">Taken &amp; deadlines</p>
+      <h2 class="reveal" style="margin-bottom:28px">1.842 taken. Twee verhalen.</h2>
+      <div class="vs-grid">
+        <div class="card A reveal">
+          <span class="tag A">✨ Alex</span>
+          <div class="stat-row"><span class="v"><span data-count="1835">0</span></span><span class="l">op tijd ingediend</span></div>
+          <div class="stat-row"><span class="v" style="color:var(--vrijegeest)"><span data-count="7">0</span></span><span class="l">te laat (1× verkeerd bestand 😬)</span></div>
+          <p class="lead" style="font-size:clamp(14px,1.8vw,18px); margin-top:14px"><strong>99,6%</strong> op tijd. Indienen gebeurde meestal een dag op voorhand, ergens tussen 17u en 20u, met een propere bestandsnaam.</p>
+        </div>
+        <div class="card B reveal">
+          <span class="tag B">🎈 Elias</span>
+          <div class="stat-row"><span class="v"><span data-count="1792">0</span></span><span class="l">op tijd ingediend</span></div>
+          <div class="stat-row"><span class="v" style="color:var(--vrijegeest)"><span data-count="50">0</span></span><span class="l">te laat of niet ingediend</span></div>
+          <p class="lead" style="font-size:clamp(14px,1.8vw,18px); margin-top:14px"><strong>97%</strong> op tijd. Bestandsnaam: <em>“taak_def_DEF_echtdef(2).docx”</em>. Geslaagd? Absoluut.</p>
+        </div>
+      </div>
+      <p class="footnote reveal">Beide kwamen er. Eén met een vangrail, één met een valscherm.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 6. TIMING -->
+  <section class="slide" id="s-timing">
+    <div class="inner">
+      <p class="kicker reveal">Het uur van indienen</p>
+      <h2 class="reveal" style="margin-bottom:30px">Wanneer klikte men op<br>“indienen”?</h2>
+      <div class="vs-grid">
+        <div class="card A reveal">
+          <span class="tag A">✨ Alex</span>
+          <div class="big-num" style="font-size:clamp(40px,7vw,78px); margin:14px 0 6px">18:42</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Gemiddeld indienuur. Klaar, gegeten, en nog tijd voor een serie. Gemiddelde marge tot de deadline: <strong>22 uur</strong>.</p>
+        </div>
+        <div class="card B reveal">
+          <span class="tag B">🎈 Elias</span>
+          <div class="big-num" style="font-size:clamp(40px,7vw,78px); margin:14px 0 6px">23:52</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Mediaan indienuur. Gemiddelde marge tot de deadline: <strong>4 minuten</strong>. Topscore: ingediend om <strong>23:59:48</strong>.</p>
+          <p class="lead" style="font-size:clamp(13px,1.7vw,16px); margin-top:10px; opacity:.9"><em>“Sorry, ik was het vergeten!”</em> <span class="muted">— gestuurd in 47 mails.*</span></p>
+        </div>
+      </div>
+      <p class="footnote reveal">*Niet vergeten. De motivatie was gewoon nog even op vakantie.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 7. SLEEP -->
+  <section class="slide" id="s-sleep">
+    <span class="floating-emoji" style="top:12%; right:9%">🌙</span>
+    <span class="floating-emoji" style="bottom:12%; left:8%">😴</span>
+    <div class="inner">
+      <p class="kicker reveal">Verloren slaap door “ik begin straks wel”</p>
+      <h2 class="reveal" style="margin-bottom:30px">Nachten geofferd aan de deadline</h2>
+      <div class="vs-grid">
+        <div class="card A reveal">
+          <span class="tag A">✨ Alex</span>
+          <div class="big-num" style="font-size:clamp(44px,8vw,90px); margin:14px 0 4px"><span data-count="31">0</span> u</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Slaap verloren over zes jaar. Eén nacht voor de geschiedenistoets, eentje door een groepswerk dat fout liep. Dat was het zowat.</p>
+        </div>
+        <div class="card B reveal">
+          <span class="tag B">🎈 Elias</span>
+          <div class="big-num" style="font-size:clamp(44px,8vw,90px); margin:14px 0 4px"><span data-count="287">0</span> u</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Verloren slaap — over <strong>96 nachten</strong> die om 22u nog “rustig” begonnen. Zo'n <strong>12 volle dagen</strong> wakker. Iets meer dan gehoopt.</p>
+        </div>
+      </div>
+      <p class="footnote reveal">De zin “morgen begin ik vroeger” werd gemeten op 214 voorkomens. Hij kwam nooit uit.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 8. DOOMSCROLL -->
+  <section class="slide" id="s-doom">
+    <span class="floating-emoji" style="top:10%; left:7%">📱</span>
+    <div class="inner">
+      <p class="kicker reveal">Gedoomscrold terwijl de studieboeken keken</p>
+      <h2 class="reveal" style="margin-bottom:28px">Uren die niemand terugkrijgt</h2>
+      <div class="vs-grid">
+        <div class="card A reveal">
+          <span class="tag A">✨ Alex</span>
+          <div class="big-num" style="font-size:clamp(42px,7vw,82px); margin:14px 0 4px"><span data-count="612">0</span> u</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">“Even vijf minuten pauze.” Goed voor 25,5 dagen scrollen. Niemand gaat vrijuit. Niemand.</p>
+        </div>
+        <div class="card B reveal">
+          <span class="tag B">🎈 Elias</span>
+          <div class="big-num" style="font-size:clamp(42px,7vw,82px); margin:14px 0 4px"><span data-count="1394">0</span> u</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Bijna <strong>58 dagen</strong> aan filmpjes “die op je wachtten”. Met die tijd had je vlot een nieuwe taal kunnen leren. (We weten welke optie won.)</p>
+        </div>
+      </div>
+      <p class="footnote reveal">De telefoon zei elke zondag: “Je schermtijd is 18% gedaald.” Hij loog. Beide keken weg.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 9. LOGIN PATTERN -->
+  <section class="slide" id="s-login">
+    <div class="inner">
+      <p class="kicker reveal">Wanneer logde men in op Smartschool?</p>
+      <h2 class="reveal" style="margin-bottom:26px">Het inlogpatroon</h2>
+      <div class="legend reveal" style="margin-bottom:18px">
+        <span><span class="dot A"></span> Alex</span>
+        <span><span class="dot B"></span> Elias</span>
+      </div>
+      <div class="chart-wrap reveal"><svg id="loginChart" viewBox="0 0 760 320" width="100%"></svg></div>
+      <div class="vs-grid" style="margin-top:22px">
+        <div class="card A reveal" style="padding:18px 22px">
+          <p class="lead" style="font-size:clamp(14px,1.8vw,18px)"><strong>Dagelijks</strong>, 7 op 7. Logde zelfs <em>vrijwillig</em> in tijdens de schoolvakanties — “gewoon, om te kijken of er niets nieuw was”.</p>
+        </div>
+        <div class="card B reveal" style="padding:18px 22px">
+          <p class="lead" style="font-size:clamp(14px,1.8vw,18px)">Een <strong>paar keer per week</strong>, met een vaste piek op <strong>zondagavond, laat</strong> — de legendarische zondagavond-paniekcheck.</p>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 10. MOTIVATION -->
+  <section class="slide" id="s-motiv">
+    <div class="inner">
+      <p class="kicker reveal">Motivatie doorheen het schooljaar</p>
+      <h2 class="reveal" style="margin-bottom:24px">De grafiek van de goesting</h2>
+      <div class="legend reveal" style="margin-bottom:14px">
+        <span><span class="dot A"></span> Alex</span>
+        <span><span class="dot B"></span> Elias</span>
+      </div>
+      <div class="chart-wrap reveal"><svg id="motivChart" viewBox="0 0 820 360" width="100%"></svg></div>
+      <p class="lead reveal" style="margin-top:18px; font-size:clamp(14px,1.8vw,18px)">
+        <span class="accentA">Alex</span> start hoog in september, dipt zacht, piekt voor de examens in december, en herleeft volledig in mei–juni.
+        <span class="accentB">Elias</span> begint oké, knalt in december recht de lucht in (pure examenpaniek), en piekt nóg eens in mei–juni — net iets lager, want de zomer stond al te wenken. ☀️
+      </p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 12. ARRIVAL -->
+  <section class="slide" id="s-arrival">
+    <span class="floating-emoji" style="top:12%; left:8%">⏰</span>
+    <div class="inner">
+      <p class="kicker reveal">Gemiddelde aankomst aan de schoolpoort</p>
+      <h2 class="reveal" style="margin-bottom:34px">Tien minuten verschil,<br>twee werelden</h2>
+      <div class="vs-grid">
+        <div class="card A reveal" style="text-align:center">
+          <span class="tag A">✨ Alex</span>
+          <div class="big-num" style="font-size:clamp(54px,11vw,120px); margin:18px 0 4px">07:55</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Tijd voor een praatje, een rustige installatie en de juiste pen klaar.</p>
+        </div>
+        <div class="card B reveal" style="text-align:center">
+          <span class="tag B">🎈 Elias</span>
+          <div class="big-num" style="font-size:clamp(54px,11vw,120px); margin:18px 0 4px">08:05</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Een sprint vanaf de fietsenstalling, jas nog half aan, maar — eerlijk — nét op tijd. Altijd.</p>
+        </div>
+      </div>
+      <p class="footnote reveal">De bel was voor de één een herinnering, voor de ander een persoonlijke wekker.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 13. BACKPACK -->
+  <section class="slide" id="s-backpack">
+    <span class="floating-emoji" style="bottom:9%; right:7%">🎒</span>
+    <div class="inner">
+      <p class="kicker reveal">Evolutie van het rugzakgewicht — voor beiden hetzelfde verhaal</p>
+      <h2 class="reveal" style="margin-bottom:22px">Van wandelende bibliotheek<br>naar bijna niets</h2>
+      <div class="chart-wrap reveal"><svg id="bagChart" viewBox="0 0 760 320" width="100%"></svg></div>
+      <p class="lead reveal" style="margin-top:18px; font-size:clamp(15px,1.9vw,19px)">
+        <strong>Jaar 1:</strong> 8,5 kg — álle boeken, een pennenzak met 40 stiften, turnzak, agenda, en reservebrooddoos.<br>
+        <strong>Jaar 6:</strong> 0,4 kg — één balpen (die niet schrijft), een half pakje kauwgom en wat goede moed.
+      </p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 14. TRIP -->
+  <section class="slide" id="s-trip">
+    <div class="inner">
+      <p class="kicker reveal">Favoriete schoolreis</p>
+      <h2 class="reveal" style="margin-bottom:30px">Zelfde school, andere bestemming</h2>
+      <div class="vs-grid">
+        <div class="card A reveal">
+          <span class="tag A">✨ Alex</span>
+          <div class="big-num" style="font-size:clamp(34px,5vw,56px); margin:12px 0 8px">Trier 🏛️</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">De Romeinse hoofdstad ten noorden van de Alpen. Porta Nigra, het amfitheater, en — naar verluidt — de enige leerling die de gids verbeterde over een jaartal. Kwam terug met drie volle bladzijden notities.</p>
+        </div>
+        <div class="card B reveal">
+          <span class="tag B">🎈 Elias</span>
+          <div class="big-num" style="font-size:clamp(34px,5vw,56px); margin:12px 0 8px">Valencia ☀️</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Zon, strand, paella en de Ciudad de las Artes. Drie dagen vitamine D opgezogen en teruggekomen als een verbeterde versie van zichzelf — bruin, uitgerust en vol verhalen.</p>
+        </div>
+      </div>
+      <p class="footnote reveal">De één reisde voor de geschiedenis. De ander voor het nú. Beide kwamen rijker terug.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 15. EXTRA STATS -->
+  <section class="slide" id="s-extra">
+    <div class="inner">
+      <p class="kicker reveal">En dan nog even snel…</p>
+      <h2 class="reveal" style="margin-bottom:36px">De kleine cijfers,<br>de grote glimlach</h2>
+      <div class="grid4 reveal">
+        <div class="metric"><div class="n"><span data-count="38">0</span></div><div class="c">groepswerken overleefd<br><span class="muted">(31× “wie doet de lay-out?”)</span></div></div>
+        <div class="metric"><div class="n"><span data-count="24">0</span></div><div class="c">balpennen<br>leeggeschreven ✍️</div></div>
+        <div class="metric"><div class="n"><span data-count="1463">0</span></div><div class="c">koffies &amp; energy­drinks<br><span class="muted">(piek: examenweek)</span></div></div>
+        <div class="metric"><div class="n"><span data-count="49210">0</span></div><div class="c">Smartschool-<br>notificaties</div></div>
+      </div>
+      <div class="grid4 reveal" style="margin-top:30px">
+        <div class="metric"><div class="n"><span data-count="403">0</span></div><div class="c">keer “ik begin morgen”</div></div>
+        <div class="metric"><div class="n"><span data-count="6">0</span></div><div class="c">keer écht morgen<br>begonnen</div></div>
+        <div class="metric"><div class="n"><span data-count="86">0</span></div><div class="c">balpennen verdwenen<br>in het universum 🕳️</div></div>
+        <div class="metric"><div class="n"><span data-count="1">0</span></div><div class="c">diploma's in zicht 🎓</div></div>
+      </div>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 16. PERSONALITY -->
+  <section class="slide" id="s-perso">
+    <div class="inner">
+      <p class="kicker reveal">Jouw Smartschool-persoonlijkheid</p>
+      <h2 class="reveal" style="margin-bottom:30px">Het eindoordeel van de data</h2>
+      <div class="vs-grid">
+        <div class="card A reveal" style="text-align:center">
+          <span class="tag A">✨ Alex</span>
+          <div class="big-num accentA" style="font-size:clamp(26px,4vw,42px); margin:18px 0 6px">De Strategische<br>Marathonloper</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Constante pas, geen verrassingen, finish ruim binnen de tijd. Top 1% “heeft de planning al af”.</p>
+        </div>
+        <div class="card B reveal" style="text-align:center">
+          <span class="tag B">🎈 Elias</span>
+          <div class="big-num accentB" style="font-size:clamp(26px,4vw,42px); margin:18px 0 6px">De Sprintkampioen<br>van het Laatste Moment</div>
+          <p class="lead" style="font-size:clamp(15px,1.9vw,19px)">Onverslaanbaar onder druk, piekt precies wanneer het moet. Top 1% “komt er altijd”.</p>
+        </div>
+      </div>
+      <p class="footnote reveal">Twee titels die je nergens op je diploma vindt — maar die iedereen herkent.</p>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 17. TERUGBLIK -->
+  <section class="slide" id="s-recap">
+    <span class="floating-emoji" style="top:11%; left:7%">🕰️</span>
+    <span class="floating-emoji" style="bottom:12%; right:8%">💭</span>
+    <div class="inner">
+      <p class="kicker reveal">Even achteromkijken</p>
+      <h2 class="reveal" style="font-size:clamp(40px,8vw,108px)">Zes jaar.</h2>
+    </div>
+    <div class="scroll-hint"><span class="arrow"></span></div>
+  </section>
+
+  <!-- 18. LESSON -->
+  <section class="slide" id="s-lesson">
+    <div class="inner">
+      <p class="kicker reveal">De les van de wrapped</p>
+      <h2 class="reveal" style="font-size:clamp(38px,8vw,104px); margin-bottom:26px">Een andere aanpak.<br><span class="underline-w accentA">Hetzelfde eindpunt.</span></h2>
+      <p class="lead reveal" style="font-size:clamp(17px,2.3vw,26px)">
+        De één plande, de ander improviseerde. De één sliep, de ander scrollde. De één kwam vroeg, de ander nét op tijd.
+      </p>
+      <p class="lead reveal" style="margin-top:20px; font-size:clamp(17px,2.3vw,26px)">
+        Maar na <strong>1.020 dagen</strong>, <strong>6.528 lesuren</strong> en <strong>14.892 fietskilometers</strong> staan ze allebei op exact dezelfde plek: <strong>aan de eindstreep</strong>, met datzelfde diploma in de hand.
+      </p>
+      <p class="sticker reveal pulse" style="margin-top:34px; font-size:clamp(16px,2.4vw,26px)">Er is geen juiste manier om er te geraken. Alleen jóuw manier. 🎓</p>
+      <p class="footnote reveal">Bedankt, Salco. 2020 — 2026.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav-btns">
+  <button id="prevBtn" aria-label="Vorige">↑</button>
+  <button id="nextBtn" aria-label="Volgende">↓</button>
+</div>
+
+<script>
+(function(){
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  document.getElementById('slideTotal').textContent = total;
+  const bar = document.getElementById('progressBar');
+  const numEl = document.getElementById('slideNum');
+  let current = 0;
+
+  /* ---- number formatting (NL: 1.020) ---- */
+  function fmt(n){ return n.toLocaleString('nl-NL'); }
+
+  /* ---- count-up animation ---- */
+  function animateCount(el){
+    if(el.dataset.done) return;
+    el.dataset.done = "1";
+    const target = parseInt(el.dataset.count, 10);
+    const dur = 1300;
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min((now - start)/dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * eased));
+      if(p < 1) requestAnimationFrame(tick);
+      else el.textContent = fmt(target);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---- observe slides ---- */
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting && e.intersectionRatio > 0.55){
+        e.target.classList.add('active');
+        current = slides.indexOf(e.target);
+        numEl.textContent = current + 1;
+        bar.style.width = ((current+1)/total*100) + '%';
+        e.target.querySelectorAll('[data-count]').forEach(animateCount);
+        if(e.target.querySelector('#loginChart')) drawLogin();
+        if(e.target.querySelector('#motivChart')) drawMotiv();
+        if(e.target.querySelector('#bagChart')) drawBag();
+        if(e.target.id === 's-lesson') launchConfetti();
+      }
+    });
+  }, { threshold:[0.55] });
+  slides.forEach(s=>io.observe(s));
+
+  /* ---- navigation ---- */
+  function go(i){
+    i = Math.max(0, Math.min(total-1, i));
+    slides[i].scrollIntoView({ behavior:'smooth' });
+  }
+  document.getElementById('nextBtn').onclick = ()=> go(current+1);
+  document.getElementById('prevBtn').onclick = ()=> go(current-1);
+  window.addEventListener('keydown', (ev)=>{
+    if(['ArrowDown','ArrowRight','PageDown',' '].includes(ev.key)){ ev.preventDefault(); go(current+1); }
+    if(['ArrowUp','ArrowLeft','PageUp'].includes(ev.key)){ ev.preventDefault(); go(current-1); }
+    if(ev.key === 'Home'){ ev.preventDefault(); go(0); }
+    if(ev.key === 'End'){ ev.preventDefault(); go(total-1); }
+  });
+
+  /* ============ CHARTS ============ */
+  const A = '#14E0B0', B = '#FF7A4D';
+
+  /* --- weekly login bars (day of week) --- */
+  function drawLogin(){
+    const svg = document.getElementById('loginChart');
+    if(svg.dataset.done) return; svg.dataset.done="1";
+    const days = ['Ma','Di','Wo','Do','Vr','Za','Zo'];
+    // logins per day (rough weekly average, scaled to a %)
+    const da = [95,93,96,94,92,70,88];   // Alex: daily, even weekends
+    const db = [22,12,30,14,20,8,96];    // Elias: low, big Sunday spike
+    const W=760,H=320, padL=46, padB=44, padT=20, padR=20;
+    const cw = W-padL-padR, ch = H-padT-padB;
+    const groups = days.length, gw = cw/groups;
+    let html = '';
+    // baseline
+    html += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>`;
+    days.forEach((d,i)=>{
+      const x0 = padL + i*gw;
+      const bw = gw*0.32;
+      const ha = ch*(da[i]/100), hb = ch*(db[i]/100);
+      const xa = x0 + gw*0.18, xb = x0 + gw*0.5;
+      html += `<rect x="${xa}" y="${H-padB}" width="${bw}" height="0" rx="5" fill="${A}"><animate attributeName="height" to="${ha}" dur="0.8s" begin="0.1s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/><animate attributeName="y" to="${H-padB-ha}" dur="0.8s" begin="0.1s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/></rect>`;
+      html += `<rect x="${xb}" y="${H-padB}" width="${bw}" height="0" rx="5" fill="${B}"><animate attributeName="height" to="${hb}" dur="0.8s" begin="0.25s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/><animate attributeName="y" to="${H-padB-hb}" dur="0.8s" begin="0.25s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/></rect>`;
+      html += `<text x="${x0+gw/2}" y="${H-padB+24}" fill="rgba(255,255,255,.8)" font-size="16" font-family="Outfit,sans-serif" font-weight="600" text-anchor="middle">${d}</text>`;
+    });
+    html += `<text x="${padL}" y="${padT+2}" fill="rgba(255,255,255,.55)" font-size="13" font-family="Outfit,sans-serif">logins per dag (gem. week)</text>`;
+    svg.innerHTML = html;
+  }
+
+  /* --- motivation line chart --- */
+  function drawMotiv(){
+    const svg = document.getElementById('motivChart');
+    if(svg.dataset.done) return; svg.dataset.done="1";
+    const months = ['sep','okt','nov','dec','jan','feb','mrt','apr','mei','jun'];
+    const ma = [90,70,65,95,55,60,65,70,88,92];   // Alex
+    const mb = [65,50,45,98,35,40,42,50,75,80];    // Elias
+    const W=820,H=360, padL=46, padB=46, padT=24, padR=24;
+    const cw=W-padL-padR, ch=H-padT-padB;
+    const n=months.length;
+    const X = i => padL + (cw*(i/(n-1)));
+    const Y = v => padT + ch*(1 - v/100);
+    function pathOf(arr){ return arr.map((v,i)=> (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' '); }
+    let html='';
+    // gridlines
+    [0,25,50,75,100].forEach(g=>{
+      const y=Y(g);
+      html+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(255,255,255,.10)" stroke-width="1"/>`;
+      html+=`<text x="${padL-10}" y="${y+4}" fill="rgba(255,255,255,.5)" font-size="12" font-family="Outfit,sans-serif" text-anchor="end">${g}</text>`;
+    });
+    months.forEach((m,i)=>{ html+=`<text x="${X(i)}" y="${H-padB+24}" fill="rgba(255,255,255,.8)" font-size="14" font-family="Outfit,sans-serif" font-weight="600" text-anchor="middle">${m}</text>`; });
+    // highlight exam months
+    [3,9].forEach(i=>{ html+=`<text x="${X(i)}" y="${padT+2}" fill="rgba(255,255,255,.45)" font-size="11" font-family="Outfit,sans-serif" text-anchor="middle">examens</text>`; });
+    const pa=pathOf(ma), pb=pathOf(mb);
+    function line(d,color,delay){
+      return `<path d="${d}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" to="0" dur="1.3s" begin="${delay}s" fill="freeze" calcMode="spline" keySplines="0.3 0.6 0.2 1" keyTimes="0;1"/></path>`;
+    }
+    html+=line(pa,A,0.1);
+    html+=line(pb,B,0.35);
+    // dots
+    ma.forEach((v,i)=> html+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${A}" opacity="0"><animate attributeName="opacity" to="1" dur="0.3s" begin="${1.2+i*0.03}s" fill="freeze"/></circle>`);
+    mb.forEach((v,i)=> html+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${B}" opacity="0"><animate attributeName="opacity" to="1" dur="0.3s" begin="${1.4+i*0.03}s" fill="freeze"/></circle>`);
+    svg.innerHTML=html;
+  }
+
+  /* --- backpack weight bars --- */
+  function drawBag(){
+    const svg = document.getElementById('bagChart');
+    if(svg.dataset.done) return; svg.dataset.done="1";
+    const yrs=['Jaar 1','Jaar 2','Jaar 3','Jaar 4','Jaar 5','Jaar 6'];
+    const kg=[8.5,7.2,5.8,3.1,1.2,0.4];
+    const max=9;
+    const W=760,H=320, padL=20, padB=46, padT=30, padR=20;
+    const cw=W-padL-padR, ch=H-padT-padB;
+    const gw=cw/yrs.length;
+    let html='';
+    html += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>`;
+    yrs.forEach((y,i)=>{
+      const x0=padL+i*gw, bw=gw*0.5, x=x0+gw*0.25;
+      const h=ch*(kg[i]/max);
+      const hue = `hsl(${38 - i*4}, ${85-i*6}%, ${55+i*3}%)`;
+      html+=`<rect x="${x}" y="${H-padB}" width="${bw}" height="0" rx="7" fill="${hue}"><animate attributeName="height" to="${h}" dur="0.9s" begin="${0.1+i*0.08}s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/><animate attributeName="y" to="${H-padB-h}" dur="0.9s" begin="${0.1+i*0.08}s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/></rect>`;
+      html+=`<text x="${x0+gw/2}" y="${H-padB-h-12}" fill="#fff" font-size="17" font-family="Bricolage Grotesque,sans-serif" font-weight="800" text-anchor="middle" opacity="0">${kg[i].toString().replace('.',',')} kg<animate attributeName="opacity" to="1" dur="0.4s" begin="${0.6+i*0.08}s" fill="freeze"/></text>`;
+      html+=`<text x="${x0+gw/2}" y="${H-padB+24}" fill="rgba(255,255,255,.8)" font-size="15" font-family="Outfit,sans-serif" font-weight="600" text-anchor="middle">${y}</text>`;
+    });
+    svg.innerHTML=html;
+  }
+
+  /* --- confetti on final slide --- */
+  let confettiDone=false;
+  function launchConfetti(){
+    if(confettiDone) return; confettiDone=true;
+    const colors=[A,B,'#FFD23F','#fff','#7C5CFF'];
+    const slide=document.getElementById('s-lesson');
+    for(let i=0;i<70;i++){
+      const c=document.createElement('div');
+      c.className='conf';
+      c.style.left=Math.random()*100+'%';
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.transform=`rotate(${Math.random()*360}deg)`;
+      slide.appendChild(c);
+      const dur=2.6+Math.random()*2.2, delay=Math.random()*0.8;
+      c.animate([
+        { transform:`translateY(0) rotate(0deg)`, opacity:1 },
+        { transform:`translateY(115vh) rotate(${720+Math.random()*360}deg)`, opacity:1 }
+      ], { duration:dur*1000, delay:delay*1000, easing:'cubic-bezier(.3,.6,.4,1)', fill:'forwards' });
+    }
+  }
+
+  /* activate first slide */
+  slides[0].classList.add('active');
+  slides[0].querySelectorAll('[data-count]').forEach(animateCount);
+})();
+</script>
+</body>
+</html>
